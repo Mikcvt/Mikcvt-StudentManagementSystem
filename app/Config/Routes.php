@@ -15,10 +15,8 @@ $routes->post('/register', 'AuthController::saveRegister');
 $routes->get('/logout', 'AuthController::logout');
 $routes->get('/unauthorized', 'AuthController::unauthorized');
 
-// --------------------------------------------------------------------
-// RBAC PROTECTED ROUTES
-// --------------------------------------------------------------------
 
+// RBAC PROTECTED ROUTES
 // 1. Student Routes
 $routes->group('', ['filter' => ['auth', 'student']], function($routes) {
     $routes->get('/student/dashboard', 'StudentController::dashboard');
@@ -61,4 +59,12 @@ $routes->group('/admin', ['filter' => ['auth', 'admin']], function($routes) {
     // Users
     $routes->get('users', '\App\Controllers\Admin\UserAdminController::index');
     $routes->post('users/assign-role/(:num)', '\App\Controllers\Admin\UserAdminController::assignRole/$1');
+});
+
+// API v1 Routes
+$routes->post('api/v1/auth/token', 'Api\AuthController::issueToken');
+$routes->group('api/v1', ['filter' => 'api_auth'], function ($routes) {
+    $routes->delete('auth/token', 'Api\AuthController::revokeToken');
+    $routes->get('students', 'Api\StudentsController::index');
+    $routes->get('students/(:num)', 'Api\StudentsController::show/$1');
 });
